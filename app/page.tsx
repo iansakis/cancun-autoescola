@@ -11,8 +11,8 @@ import { WhatsappFloatingButton } from "@/app/components/WhatsappFloatingButton"
 import { PromoPopup } from "@/app/components/PromoPopup";
 import { getWhatsappUrl } from "@/app/lib/site";
 
-const HALLOWEEN_MESSAGE =
-  "Olá! Vi a promoção de Halloween no site e gostaria de saber mais.";
+const NATAL_MESSAGE =
+  "Olá! Vi a promoção de Natal no site da Autoescola Cancun e gostaria de saber mais sobre a oferta de R$ 599.";
 
 export default function Home() {
   return (
@@ -30,11 +30,11 @@ export default function Home() {
       <Footer />
       <WhatsappFloatingButton />
       <PromoPopup
-        imageSrc="/images/logo/WhatsApp%20Image%202026-10-24%20at%2023.12.00.jpeg"
-        imageAlt="Promoção de Halloween da Auto Escola Cancun"
-        href={getWhatsappUrl(HALLOWEEN_MESSAGE)}
-        // 01/11/2026 00:00 no horário de Brasília (UTC-3)
-        endsAt="2026-11-01T00:00:00-03:00"
+        imageSrc="/images/promocoes/natal-2026.webp"
+        imageAlt="Promoção de Natal da Auto Escola Cancun"
+        href={getWhatsappUrl(NATAL_MESSAGE)}
+        // Válida até 25/12/2026 às 23h59 no horário de Brasília (UTC-3)
+        endsAt="2026-12-25T23:59:59-03:00"
       />
     </>
   );
