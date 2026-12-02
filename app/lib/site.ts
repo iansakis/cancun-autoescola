@@ -57,7 +57,7 @@ export const BUSINESS_ID = `${SITE_URL}/#autoescola`;
 
 export const localBusinessJsonLd = {
   "@context": "https://schema.org",
-  "@type": "DrivingSchool",
+  "@type": "LocalBusiness",
   "@id": BUSINESS_ID,
   name: BUSINESS_NAME,
   url: SITE_URL,

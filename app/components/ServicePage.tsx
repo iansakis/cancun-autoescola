@@ -13,7 +13,8 @@ import {
   type Service,
   type ServiceImageKey,
 } from "@/app/lib/services";
-import { BUSINESS_ID, OG_IMAGE, SITE_URL, toJsonLd } from "@/app/lib/site";
+import { OG_IMAGE, toJsonLd } from "@/app/lib/site";
+import { buildServiceJsonLd } from "@/app/lib/structured-data";
 import carroImage from "@/public/images/frota/carro-traseira.jpeg";
 import motoImage from "@/public/images/frota/motos-fachada.jpeg";
 import entardecerImage from "@/public/images/frota/carro-entardecer.jpeg";
@@ -42,40 +43,6 @@ export function buildServiceMetadata(slug: string): Metadata {
   };
 }
 
-function buildJsonLd(service: Service) {
-  const url = `${SITE_URL}/${service.slug}`;
-  return [
-    {
-      "@context": "https://schema.org",
-      "@type": "Service",
-      "@id": `${url}#servico`,
-      name: service.h1,
-      serviceType: service.serviceType,
-      description: service.metaDescription,
-      url,
-      provider: { "@id": BUSINESS_ID },
-      areaServed: { "@type": "City", name: "Taboão da Serra" },
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Início", item: `${SITE_URL}/` },
-        { "@type": "ListItem", position: 2, name: service.name, item: url },
-      ],
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: service.faqs.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: { "@type": "Answer", text: faq.answer },
-      })),
-    },
-  ];
-}
-
 export function ServicePage({ slug }: { slug: string }) {
   const service = getService(slug);
   const related = service.related
@@ -86,7 +53,7 @@ export function ServicePage({ slug }: { slug: string }) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: toJsonLd(buildJsonLd(service)) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLd(buildServiceJsonLd(service)) }}
       />
       <Header whatsappMessage={service.whatsappMessage} />
       <main className="flex-1">
