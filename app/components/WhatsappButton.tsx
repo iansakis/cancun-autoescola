@@ -9,6 +9,8 @@ type Props = {
   variant?: "primary" | "secondary" | "ghost";
   className?: string;
   showIcon?: boolean;
+  /** Mensagem pré-preenchida do WhatsApp (identifica o serviço de interesse). */
+  message?: string;
 };
 
 const VARIANT_CLASSES: Record<NonNullable<Props["variant"]>, string> = {
@@ -26,10 +28,11 @@ export function WhatsappButton({
   variant = "primary",
   className = "",
   showIcon = true,
+  message,
 }: Props) {
   return (
     <a
-      href={getWhatsappUrl()}
+      href={getWhatsappUrl(message)}
       onClick={() => {
         const { gtag } = window as Window & { gtag?: (...args: unknown[]) => void };
         if (typeof gtag === "function") {

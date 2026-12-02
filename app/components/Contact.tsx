@@ -2,16 +2,23 @@ import Image from "next/image";
 import { WhatsappButton } from "@/app/components/WhatsappButton";
 import { InstagramButton } from "@/app/components/InstagramButton";
 import { MapPinIcon } from "@/app/components/icons";
-import { ADDRESS_LINES, INSTAGRAM_HANDLE, WHATSAPP_DISPLAY } from "@/app/lib/site";
+import {
+  ADDRESS_LINES,
+  BUSINESS_NAME,
+  INSTAGRAM_HANDLE,
+  MAPS_URL,
+  WHATSAPP_DISPLAY,
+} from "@/app/lib/site";
 import bgImage from "@/public/images/frota/frota-rua.jpeg";
 
-const MAPS_URL =
-  "https://www.google.com/maps/search/?api=1&query=" +
-  encodeURIComponent(
-    "Av. Dr. José Maciel, 315, Jardim Maria Rosa, Taboão da Serra - SP, 06763-270",
-  );
+type Props = {
+  /** Mensagem do WhatsApp (nas páginas de serviço identifica o serviço). */
+  whatsappMessage?: string;
+  /** Valor de data-cta-location do botão (padrão: "contato"). */
+  ctaLocation?: string;
+};
 
-export function Contact() {
+export function Contact({ whatsappMessage, ctaLocation = "contato" }: Props = {}) {
   return (
     <section className="relative overflow-hidden bg-[var(--color-navy-dark)] py-16 text-white sm:py-20">
       <Image
@@ -26,7 +33,7 @@ export function Contact() {
 
       <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
         <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-          Auto Escola Cancun
+          {BUSINESS_NAME}
         </h2>
 
         <address className="mt-4 space-y-0.5 text-[15px] not-italic text-white/70">
@@ -74,7 +81,11 @@ export function Contact() {
         </div>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <WhatsappButton location="contato" className="w-full sm:w-auto">
+          <WhatsappButton
+            location={ctaLocation}
+            message={whatsappMessage}
+            className="w-full sm:w-auto"
+          >
             Falar no WhatsApp
           </WhatsappButton>
           <InstagramButton location="contato" className="w-full sm:w-auto">
