@@ -22,7 +22,7 @@ export function Hero() {
           />
 
           <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-[var(--color-navy)] sm:text-4xl lg:text-[42px]">
-            26 anos formando condutores em Taboão da Serra.
+            Auto escola em Taboão da Serra: 26 anos formando condutores.
           </h1>
 
           <p className="mt-4 max-w-lg text-base leading-relaxed text-[var(--color-navy)]/70 sm:text-lg">

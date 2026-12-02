@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { trackWhatsappConversion } from "@/app/lib/tracking";
 
 type PromoPopupProps = {
   /** Caminho da imagem em /public (ex.: "/images/promocoes/halloween.png") */
@@ -46,6 +47,65 @@ function saveDismissal(storageKey: string | undefined) {
   }
 }
 
+/**
+ * Executa `callback` depois que a página inicial terminou de carregar e o
+ * navegador ficou ocioso, para o pré-carregamento não disputar banda com a
+ * imagem principal (LCP) da home.
+ */
+function afterPageIdle(callback: () => void) {
+  let idleId: number | undefined;
+  let timeoutId: number | undefined;
+  const schedule = () => {
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(callback, { timeout: 1000 });
+    } else {
+      timeoutId = window.setTimeout(callback, 200);
+    }
+  };
+  if (document.readyState === "complete") {
+    schedule();
+  } else {
+    window.addEventListener("load", schedule, { once: true });
+  }
+  return () => {
+    window.removeEventListener("load", schedule);
+    if (idleId !== undefined && typeof window.cancelIdleCallback === "function") {
+      window.cancelIdleCallback(idleId);
+    }
+    if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+  };
+}
+
+/**
+ * Baixa e decodifica a imagem fora da tela. Resolve só quando ela está pronta
+ * para ser pintada sem atraso; rejeita se o download ou a decodificação falhar.
+ */
+function preloadAndDecode(src: string): {
+  image: HTMLImageElement;
+  ready: Promise<void>;
+} {
+  const image = new window.Image();
+  image.decoding = "async";
+  image.fetchPriority = "low";
+  const ready = new Promise<void>((resolve, reject) => {
+    image.onload = () => {
+      if (typeof image.decode === "function") {
+        image.decode().then(resolve, () => {
+          // Alguns navegadores rejeitam decode() mesmo com a imagem válida;
+          // nesse caso basta ela ter carregado com dimensões reais.
+          if (image.naturalWidth > 0) resolve();
+          else reject(new Error("decode"));
+        });
+      } else {
+        resolve();
+      }
+    };
+    image.onerror = () => reject(new Error("load"));
+  });
+  image.src = src;
+  return { image, ready };
+}
+
 export function PromoPopup({
   imageSrc,
   imageAlt,
@@ -56,15 +116,54 @@ export function PromoPopup({
   endsAt,
 }: PromoPopupProps) {
   const [open, setOpen] = useState(false);
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  // Mantém a imagem decodificada referenciada enquanto o componente existe.
+  const preloadedRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
     if (hasEnded(endsAt)) return;
     if (wasDismissedRecently(storageKey, hideForHours)) return;
+
+    let cancelled = false;
+    let imageReady = false;
+    let delayElapsed = false;
+
+    const tryOpen = () => {
+      if (cancelled || !imageReady || !delayElapsed) return;
+      if (hasEnded(endsAt)) return;
+      setOpen(true);
+    };
+
+    // Intervalo mínimo contado a partir da entrada no site.
     const timer = window.setTimeout(() => {
-      if (!hasEnded(endsAt)) setOpen(true);
+      delayElapsed = true;
+      tryOpen();
     }, delayMs);
-    return () => window.clearTimeout(timer);
-  }, [storageKey, delayMs, hideForHours, endsAt]);
+
+    const cancelIdle = afterPageIdle(() => {
+      if (cancelled) return;
+      const { image, ready } = preloadAndDecode(imageSrc);
+      preloadedRef.current = image;
+      ready.then(
+        () => {
+          if (cancelled) return;
+          setSize({ width: image.naturalWidth, height: image.naturalHeight });
+          imageReady = true;
+          tryOpen();
+        },
+        () => {
+          // Falha no download/decodificação: o pop-up não é exibido.
+          preloadedRef.current = null;
+        },
+      );
+    });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      cancelIdle();
+    };
+  }, [imageSrc, storageKey, delayMs, hideForHours, endsAt]);
 
   const close = useCallback(() => {
     saveDismissal(storageKey);
@@ -85,7 +184,7 @@ export function PromoPopup({
     };
   }, [open, close]);
 
-  if (!open) return null;
+  if (!open || !size) return null;
 
   return (
     <div
@@ -105,13 +204,21 @@ export function PromoPopup({
           rel="noopener noreferrer"
           data-cta="whatsapp"
           data-cta-location="promo-popup"
-          onClick={close}
+          onClick={() => {
+            trackWhatsappConversion();
+            close();
+          }}
           className="block"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- imagem exibida sem recorte nem reprocessamento */}
           <img
             src={imageSrc}
             alt={imageAlt}
+            width={size?.width}
+            height={size?.height}
+            // A imagem já foi baixada e decodificada antes de abrir o pop-up:
+            // pintar junto com o diálogo evita o quadro só com o botão X.
+            decoding="sync"
             className="block h-auto max-h-[calc(100dvh-2rem)] w-auto max-w-[calc(100vw-2rem)] rounded-lg object-contain shadow-2xl"
           />
         </a>
