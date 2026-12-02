@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { trackWhatsappConversion } from "@/app/lib/tracking";
 
 type PromoPopupProps = {
   /** Caminho da imagem em /public (ex.: "/images/promocoes/halloween.png") */
@@ -105,7 +106,10 @@ export function PromoPopup({
           rel="noopener noreferrer"
           data-cta="whatsapp"
           data-cta-location="promo-popup"
-          onClick={close}
+          onClick={() => {
+            trackWhatsappConversion();
+            close();
+          }}
           className="block"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- imagem exibida sem recorte nem reprocessamento */}

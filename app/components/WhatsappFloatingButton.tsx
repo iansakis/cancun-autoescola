@@ -1,4 +1,7 @@
+"use client";
+
 import { getWhatsappUrl } from "@/app/lib/site";
+import { trackWhatsappConversion } from "@/app/lib/tracking";
 import { WhatsappIcon } from "@/app/components/icons";
 
 type Props = {
@@ -12,6 +15,7 @@ export function WhatsappFloatingButton({ message, location = "float" }: Props = 
   return (
     <a
       href={getWhatsappUrl(message)}
+      onClick={trackWhatsappConversion}
       target="_blank"
       rel="noopener noreferrer"
       data-cta="whatsapp"

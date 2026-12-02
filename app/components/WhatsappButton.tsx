@@ -1,5 +1,6 @@
 "use client";
 import { getWhatsappUrl } from "@/app/lib/site";
+import { trackWhatsappConversion } from "@/app/lib/tracking";
 import { WhatsappIcon } from "@/app/components/icons";
 
 type Props = {
@@ -33,16 +34,7 @@ export function WhatsappButton({
   return (
     <a
       href={getWhatsappUrl(message)}
-      onClick={() => {
-        const { gtag } = window as Window & { gtag?: (...args: unknown[]) => void };
-        if (typeof gtag === "function") {
-          gtag("event", "conversion", {
-            send_to: "AW-16919657566/OZRhCNjQgJYdEN749YM",
-            value: 1.0,
-            currency: "BRL",
-          });
-        }
-      }}
+      onClick={trackWhatsappConversion}
       target="_blank"
       rel="noopener noreferrer"
       data-cta="whatsapp"
